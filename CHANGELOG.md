@@ -86,6 +86,9 @@ This project uses famous football stadiums (A-Z) that hosted FIFA World Cup matc
 
 ### Fixed
 
+- `.github/workflows/dependabot-auto-merge.yml`: trigger on `pull_request`
+  instead of `pull_request_target`, which GitHub now restricts by default on
+  public repositories and made every run end in `startup_failure` (#609)
 - `/pre-commit` CodeRabbit step uses the current CLI flags (`--uncommitted --agent`); the old `--type uncommitted --prompt-only` flags only printed the help text (issue #577).
 - Populate `BuildTargetModel` in Npgsql seed migration designer files so Npgsql's SQL generator can resolve column types when applying `InsertData` operations.
 - Suppress `PendingModelChangesWarning` for the postgres provider path — hand-crafted designer files cannot replicate Npgsql-injected runtime annotations (`Relational:MaxIdentifierLength`, `UseIdentityByDefaultColumn`), causing a false-positive that aborted `MigrateAsync()` at startup.
