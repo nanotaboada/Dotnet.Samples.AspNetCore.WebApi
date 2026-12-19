@@ -44,6 +44,9 @@ This project uses famous football stadiums (A-Z) that hosted FIFA World Cup matc
 
 ### Added
 
+- `.github/workflows/dependabot-auto-merge.yml`: enables GitHub auto-merge
+  (squash) on Dependabot pull requests that are not semver-major updates; the
+  required `test` check still gates every merge (#609)
 - `CLAUDE.md` as the single source of truth for project guidance and AI-agent instructions (issue #505); consolidates content previously split between `CLAUDE.md` and `.github/copilot-instructions.md`.
 - `Invariants` section to `CLAUDE.md` documenting port, API contract, commit format, and CHANGELOG update requirements.
 - `Architecture Decision Records` section to `CLAUDE.md` referencing `docs/adr/` with guidance on when to load and when to create new ADRs.
@@ -64,6 +67,9 @@ This project uses famous football stadiums (A-Z) that hosted FIFA World Cup matc
 
 ### Changed
 
+- `.github/dependabot.yml`: weekly schedule; one `nuget-minor-patch` group
+  across both NuGet directories and one `github-actions` group, replacing the
+  per-package groups and daily pull requests (#609)
 - `upgrade-runtime` skill targets only .NET LTS releases (even-numbered majors) and leaves patch/minor bumps to Dependabot (issue #577).
 - `database-schema-workflow` skill renamed to `change-data` and extended with seed data and test fake updates (issue #577).
 - `CLAUDE.md` "Creating Issues" and "Key workflows" reduced to pointers to the skills; "After completing work" moved into "Agent Mode" and no longer hardcodes a model name in the co-author line (issue #577).
