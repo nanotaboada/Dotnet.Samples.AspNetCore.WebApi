@@ -4,18 +4,6 @@
 
 REST API for managing football players built with ASP.NET Core 10. Implements CRUD operations with a layered architecture, EF Core persistence (SQLite by default, PostgreSQL opt-in via `DATABASE_PROVIDER`), FluentValidation, AutoMapper, and in-memory caching. Primarily a learning and reference project — clarity and educational value take precedence over brevity.
 
-## Tech Stack
-
-| Category | Technology |
-| -------- | ---------- |
-| Runtime / framework | .NET 10 (LTS), ASP.NET Core MVC controllers |
-| Persistence | EF Core with SQLite (default) or PostgreSQL (opt-in) |
-| Validation / mapping | FluentValidation, AutoMapper |
-| API docs | Swashbuckle (Swagger UI, dev only) |
-| Logging | Serilog |
-| Testing | xUnit, Moq, FluentAssertions, `WebApplicationFactory` |
-| Containers | Docker, Docker Compose |
-
 ## Structure
 
 **Layer rule**: `Controller → Service → Repository → Database`. Controllers must not access repositories directly. Business logic must not live in controllers.
@@ -30,78 +18,9 @@ REST API for managing football players built with ASP.NET Core 10. Implements CR
 - **Reads**: Use `AsNoTracking()` for all EF Core read queries
 - **Errors**: RFC 7807 Problem Details via `TypedResults.Problem(new HttpValidationProblemDetails(...))` for validation failures (422) and `TypedResults.Problem(statusCode: ...)` for other errors
 - **Logging**: Structured logging via `ILogger<T>`; never `Console.Write`
+- **Validation**: CRUD-named FluentValidation rule sets (`Create`, `Update`); controllers call the matching rule set explicitly (details in `.claude/rules/validation.md`)
+- **Tests**: naming pattern per layer, Moq validator overload gotcha, and shared fakes/mocks/stubs (details in `.claude/rules/testing.md`)
 - **Avoid**: synchronous EF Core APIs, controller business logic, static service/repository classes
-
-### Test naming conventions
-
-Two naming patterns, strictly by layer:
-
-| Layer                | Location              | Pattern                                                       | Example                                                          |
-|----------------------|-----------------------|---------------------------------------------------------------|------------------------------------------------------------------|
-| Controller (unit)    | `test/.../Unit/`      | `{HttpMethod}_{Resource}_{Condition}_Returns{Outcome}`        | `Get_Players_Existing_ReturnsPlayers`                            |
-| Service / Validator  | `test/.../Unit/`      | `{MethodName}_{StateUnderTest}_{ExpectedBehavior}`            | `RetrieveAsync_CacheMiss_QueriesRepositoryAndCachesResult`       |
-| HTTP integration     | `test/.../Integration/` | `{HttpMethod}_{Resource}_{Condition}_Returns{Outcome}`      | `Get_Players_Existing_Returns200Ok`                              |
-
-Each pattern has exactly three underscore-delimited segments where `{HttpMethod}_{Resource}` counts as the first segment. Do not add a fourth segment.
-
-### FluentValidation rule sets
-
-Validators use CRUD-named rule sets to make intent explicit. Use `RuleSet("Create", ...)` and `RuleSet("Update", ...)` — never anonymous / default rules.
-
-```csharp
-// "Create" rule set — POST /players
-// Includes BeUniqueSquadNumber to prevent duplicate squad numbers on insert.
-RuleSet("Create", () => {
-    RuleFor(p => p.SquadNumber)
-        .MustAsync(BeUniqueSquadNumber).WithMessage("SquadNumber must be unique.");
-    // ... other rules
-});
-
-// "Update" rule set — PUT /players/squadNumber/{n}
-// BeUniqueSquadNumber intentionally omitted: the player already exists in DB.
-RuleSet("Update", () => {
-    // ... same structural rules, no uniqueness check
-});
-```
-
-Controllers must call the appropriate rule set explicitly:
-
-```csharp
-// POST
-await validator.ValidateAsync(player, opts => opts.IncludeRuleSets("Create"));
-// PUT
-await validator.ValidateAsync(player, opts => opts.IncludeRuleSets("Update"));
-```
-
-### Mocking validators in controller tests
-
-`ValidateAsync(T, Action<ValidationStrategy<T>>)` is a FluentValidation extension method. Internally it calls `ValidateAsync(IValidationContext, CancellationToken)`. Moq must target the **interface overload**, not the generic one:
-
-```csharp
-// ✅ Correct — matches the overload actually called at runtime
-_validatorMock
-    .Setup(v => v.ValidateAsync(It.IsAny<IValidationContext>(), It.IsAny<CancellationToken>()))
-    .ReturnsAsync(new ValidationResult());
-
-// ❌ Wrong — targets a different overload; mock is never hit → NullReferenceException
-_validatorMock
-    .Setup(v => v.ValidateAsync(It.IsAny<PlayerRequestModel>(), It.IsAny<CancellationToken>()))
-    .ReturnsAsync(new ValidationResult());
-```
-
-Add `using FluentValidation;` to any test file that calls the rule set overload.
-
-### Test utilities
-
-`test/.../Utilities/` contains shared helpers used across all unit tests:
-
-| Class           | Purpose                                                                 |
-|-----------------|-------------------------------------------------------------------------|
-| `PlayerFakes`   | Deterministic in-memory objects: `MakeNew()`, `MakeRequestModelForCreate()`, `MakeRequestModelForUpdate(n)`, `MakeFromStarting11(n)` |
-| `PlayerMocks`   | Pre-configured `Mock<T>` setups for common scenarios                    |
-| `PlayerStubs`   | Simple stub implementations where Moq would be overkill                 |
-
-Always prefer `PlayerFakes` factory methods over constructing test data inline.
 
 ## Commands
 
@@ -119,12 +38,6 @@ docker compose up
 ### Pre-commit Checks
 
 Run `/pre-commit` for the full checklist (CHANGELOG, build, tests, format, CodeRabbit, commit message).
-
-### Commits
-
-Format: `type(scope): description (#issue)` — max 80 chars
-Types: `feat` `fix` `chore` `docs` `test` `refactor` `ci` `perf`
-Example: `feat(api): add player search endpoint (#123)`
 
 ## Agent Mode
 
@@ -181,7 +94,8 @@ This project uses Spec-Driven Development (SDD): discuss in Plan mode first, cre
 
 Significant architectural decisions are documented in `docs/adr/` (ADR-0001–0017).
 
-Load `#file:docs/adr/README.md` when:
+Load `docs/adr/README.md` when:
+
 - The user asks about architectural choices or "why we use X"
 - Proposing changes to core architecture or dependencies
 - Historical context for past decisions is needed
@@ -191,3 +105,4 @@ Each ADR is self-contained. When a proposal would change an accepted decision, c
 ## Claude Code
 
 - Run `/pre-commit` to execute the full pre-commit checklist for this project.
+- Run `/pre-release` to prepare and tag a release (user-invoked only).

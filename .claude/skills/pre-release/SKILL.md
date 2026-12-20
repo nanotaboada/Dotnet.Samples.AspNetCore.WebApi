@@ -1,3 +1,11 @@
+---
+name: pre-release
+description: Prepare and tag a release of this project (next stadium codename, version bump, CHANGELOG, release branch, PR, tag). Creates branches, tags, and pushes, so it runs only when the user invokes it.
+disable-model-invocation: true
+---
+
+# Pre-release checklist
+
 Run the pre-release checklist for this project. Work through all three phases
 in order, pausing for explicit confirmation at each decision point before
 proceeding. Never create a branch, commit, tag, or push without approval.
@@ -60,7 +68,7 @@ proceeding. Never create a branch, commit, tag, or push without approval.
 
 3. Show the full diff of `CHANGELOG.md`.
 
-4. If `coderabbit` CLI is installed, run `coderabbit review --type uncommitted --prompt-only`
+4. If `coderabbit` CLI is installed, run `coderabbit review --uncommitted --agent`
    on the uncommitted CHANGELOG changes:
    - If actionable/serious findings are reported, stop and address them before proceeding.
    - If only nitpick-level findings, report them and continue.
@@ -87,8 +95,9 @@ proceeding. Never create a branch, commit, tag, or push without approval.
     **Wait for explicit approval before opening.**
 
 11. Open the PR with:
-   - Title: `docs(changelog): prepare release notes for vX.Y.Z-{stadium}`
-   - Body summarising what is included in this release.
+
+    - Title: `docs(changelog): prepare release notes for vX.Y.Z-{stadium}`
+    - Body summarising what is included in this release.
 
 ---
 
@@ -99,12 +108,15 @@ proceeding. Never create a branch, commit, tag, or push without approval.
    - The PR has been merged into `master`
 
 2. Once confirmed, run:
+
    ```bash
    git checkout master && git pull origin master
    ```
+
    and show the resulting `git log --oneline -3`.
 
 3. Propose the annotated tag:
+
    ```bash
    git tag -a vX.Y.Z-{stadium} -m "Release X.Y.Z - StadiumName"
    ```
@@ -112,6 +124,7 @@ proceeding. Never create a branch, commit, tag, or push without approval.
    **Wait for explicit approval before creating the tag.**
 
 4. Create the tag, then propose:
+
    ```bash
    git push origin vX.Y.Z-{stadium}
    ```
