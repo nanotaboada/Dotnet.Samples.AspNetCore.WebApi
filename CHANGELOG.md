@@ -44,6 +44,12 @@ This project uses famous football stadiums (A-Z) that hosted FIFA World Cup matc
 
 ### Added
 
+- Path-scoped Claude Code rules: `.claude/rules/testing.md` (test naming,
+  Moq validator overload, test utilities) loads only for `test/**/*.cs`, and
+  `.claude/rules/validation.md` (FluentValidation rule sets) only for
+  validators and controllers (#608)
+- `permissions.deny` for reading or editing `.env` in
+  `.claude/settings.json` (#608)
 - `.github/workflows/dependabot-auto-merge.yml`: enables GitHub auto-merge
   (squash) on Dependabot pull requests that are not semver-major updates; the
   required `test` check still gates every merge (#609)
@@ -67,6 +73,13 @@ This project uses famous football stadiums (A-Z) that hosted FIFA World Cup matc
 
 ### Changed
 
+- `pre-commit` and `pre-release` moved from `.claude/commands/` to
+  `.claude/skills/`; `pre-release` sets `disable-model-invocation: true` so it
+  runs only when invoked as `/pre-release`, and its CodeRabbit step uses
+  `coderabbit review --uncommitted --agent` (#608)
+- `CLAUDE.md` trimmed from 193 to 107 lines: test and FluentValidation
+  details moved to path-scoped rules, ADR reference no longer uses `#file:`
+  syntax (#608)
 - `.github/dependabot.yml`: weekly schedule; one `nuget-minor-patch` group
   across both NuGet directories and one `github-actions` group, replacing the
   per-package groups and daily pull requests (#609)
@@ -98,6 +111,9 @@ This project uses famous football stadiums (A-Z) that hosted FIFA World Cup matc
 
 ### Removed
 
+- `Tech Stack` table and duplicate `Commands > Commits` section from
+  `CLAUDE.md`; the stack is derivable from the project files and the commit
+  format is already listed under `Invariants` (#608)
 ---
 
 ## [2.1.2 - Frankfurt] - 2026-04-26

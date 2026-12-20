@@ -1,3 +1,10 @@
+---
+name: pre-commit
+description: Run this project's pre-commit checklist (CHANGELOG, build, tests, formatting, CodeRabbit) and propose a branch name and commit message. Use before proposing any commit.
+---
+
+# Pre-commit checklist
+
 Before running the checklist, run `git fetch origin`. If the current branch is behind `origin/master`, stop and rebase before proceeding.
 
 Run the pre-commit checklist for this project:
