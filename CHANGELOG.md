@@ -67,6 +67,11 @@ This project uses famous football stadiums (A-Z) that hosted FIFA World Cup matc
 
 ### Changed
 
+- `.github/workflows/dependabot-auto-merge.yml`: auto-merge every Dependabot
+  pull request, majors included, once the required `test` check passes;
+  drop the `dependabot/fetch-metadata` step (#619)
+- `.github/dependabot.yml`: add a release cooldown to every ecosystem, 3 days
+  for patch and minor versions and 14 days for majors (#619)
 - `.github/dependabot.yml`: weekly schedule; one `nuget-minor-patch` group
   across both NuGet directories and one `github-actions` group, replacing the
   per-package groups and daily pull requests (#609)
