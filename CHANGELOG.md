@@ -91,6 +91,9 @@ This project uses famous football stadiums (A-Z) that hosted FIFA World Cup matc
 
 ### Fixed
 
+- `Swashbuckle.AspNetCore` reverted from 11.0.1 to 10.3.1: version 11 requires
+  `Microsoft.OpenApi` 3.x, which conflicts with `Microsoft.AspNetCore.OpenApi`
+  10.x and broke `dotnet restore` (#626)
 - `.github/workflows/dependabot-auto-merge.yml`: trigger on `pull_request`
   instead of `pull_request_target`, which GitHub now restricts by default on
   public repositories and made every run end in `startup_failure` (#609)
