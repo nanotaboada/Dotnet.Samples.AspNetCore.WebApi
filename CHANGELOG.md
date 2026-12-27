@@ -91,6 +91,9 @@ This project uses famous football stadiums (A-Z) that hosted FIFA World Cup matc
 
 ### Fixed
 
+- `.github/dependabot.yml`: remove the `cooldown` block from `github-actions`,
+  which does not support per-semver cooldowns and made Dependabot reject the
+  file; the default 3-day cooldown applies (#628)
 - `Swashbuckle.AspNetCore` reverted from 11.0.1 to 10.3.1: version 11 requires
   `Microsoft.OpenApi` 3.x, which conflicts with `Microsoft.AspNetCore.OpenApi`
   10.x and broke `dotnet restore` (#626)
